@@ -1,0 +1,10 @@
+{
+  "name": "tradelens-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TradeLens 移动端看盘（PWA）：加密 / A股 / 美股 / 指数",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

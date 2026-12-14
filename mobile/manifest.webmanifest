@@ -1,0 +1,17 @@
+{
+  "name": "TradeLens 看盘",
+  "short_name": "TradeLens",
+  "description": "移动端 K 线图表：加密、A股、美股与指数",
+  "start_url": "./index.html?sharecode=RLB5UB63CW",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1015",
+  "theme_color": "#0e1015",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

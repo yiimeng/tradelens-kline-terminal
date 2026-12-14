@@ -1,0 +1,11 @@
+{
+  "name": "tradelens-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TradeLens 桌面完整版的浏览器部署入口（单端口 HTTP 服务）",
+  "scripts": {
+    "sync": "node sync.mjs",
+    "start": "node server.mjs"
+  }
+}

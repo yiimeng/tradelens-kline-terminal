@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1024px; height: 1024px; background: transparent; overflow: hidden; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d2537"/>
+      <stop offset="0.55" stop-color="#12161f"/>
+      <stop offset="1" stop-color="#0a0d14"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2f5cf0" stop-opacity="0.15"/>
+      <stop offset="0.35" stop-color="#3d6bff"/>
+      <stop offset="1" stop-color="#38d9c0"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5468"/>
+      <stop offset="1" stop-color="#e02438"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12b79a"/>
+      <stop offset="1" stop-color="#067a63"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#3d6bff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#3d6bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="36" y="36" width="952" height="952" rx="214" fill="url(#bg)"/>
+  <rect x="36" y="36" width="952" height="952" rx="214" fill="url(#glow)"/>
+  <rect x="37" y="37" width="950" height="950" rx="213" fill="none"
+        stroke="#ffffff" stroke-opacity="0.07" stroke-width="2"/>
+
+  <path d="M196 700 L300 560 L404 604 L520 430 L640 470 L756 296 L838 232"
+        fill="none" stroke="url(#line)" stroke-width="20"
+        stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+
+  <g stroke-linecap="round">
+    <!-- 1 red -->
+    <line x1="266" y1="322" x2="266" y2="690" stroke="#e02438" stroke-width="13"/>
+    <rect x="228" y="414" width="76" height="196" rx="13" fill="url(#red)"/>
+    <!-- 2 green -->
+    <line x1="392" y1="286" x2="392" y2="648" stroke="#067a63" stroke-width="13"/>
+    <rect x="354" y="352" width="76" height="212" rx="13" fill="url(#green)"/>
+    <!-- 3 red -->
+    <line x1="518" y1="240" x2="518" y2="596" stroke="#e02438" stroke-width="13"/>
+    <rect x="480" y="312" width="76" height="188" rx="13" fill="url(#red)"/>
+    <!-- 4 green -->
+    <line x1="644" y1="206" x2="644" y2="540" stroke="#067a63" stroke-width="13"/>
+    <rect x="606" y="264" width="76" height="204" rx="13" fill="url(#green)"/>
+    <!-- 5 red -->
+    <line x1="770" y1="176" x2="770" y2="474" stroke="#e02438" stroke-width="13"/>
+    <rect x="732" y="228" width="76" height="176" rx="13" fill="url(#red)"/>
+  </g>
+</svg>
+</body>
+</html>

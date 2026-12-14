@@ -1,0 +1,22 @@
+{
+  "name": "tradelens",
+  "productName": "TradeLens",
+  "version": "1.0.0",
+  "description": "TradeLens — 自研 K 线图表终端（macOS）",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "author": "TradeLens",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "icon": "electron build/make-icon.cjs",
+    "pack": "bash build/pack.sh",
+    "mobile": "node mobile/server.mjs",
+    "test": "bash test/run-all.sh"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0"
+  }
+}

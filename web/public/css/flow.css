@@ -1,0 +1,780 @@
+/* 资金流向页样式：全部走 app.css 的主题变量，明暗自动适配 */
+
+.flow-page {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.flow-page.show { display: flex; }
+
+/* ------------------------------------------------------------- header */
+
+.flow-head {
+  flex: 0 0 auto;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px 0 88px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  -webkit-app-region: drag;
+}
+
+.flow-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 210px;
+}
+
+.flow-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.flow-mark svg { width: 16px; height: 16px; }
+
+.flow-titles { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.flow-title { font-size: 13px; font-weight: 600; letter-spacing: 0.2px; }
+.flow-sub { font-size: 10px; color: var(--muted); }
+
+.flow-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  -webkit-app-region: no-drag;
+}
+
+.flow-tab {
+  height: 24px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text-2);
+  transition: background 0.12s, color 0.12s;
+}
+
+.flow-tab:hover { background: var(--hover); }
+.flow-tab:active { background: var(--press); }
+.flow-tab:active { background: var(--press); }
+.flow-tab.on { background: var(--bg); color: var(--text); box-shadow: var(--shadow-1); font-weight: 600; }
+
+.flow-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.flow-search {
+  width: 168px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 11px;
+  outline: none;
+}
+
+.flow-search:focus { border-color: var(--accent); }
+
+.flow-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 11px;
+  transition: background 0.12s, color 0.12s;
+}
+
+.flow-btn:hover { background: var(--hover); color: var(--text); }
+.flow-btn.busy { opacity: 0.6; pointer-events: none; }
+.flow-close { width: 26px; padding: 0; font-size: 16px; line-height: 1; }
+
+/* --------------------------------------------------------------- body */
+
+.flow-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ------------------------- 加密页容器：入口已移到首页顶栏「收藏夹」 */
+
+.flow-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  padding: 11px 13px 13px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--text);
+}
+
+.card-note { font-size: 10px; color: var(--muted); margin-left: auto; }
+
+.flow-row-top {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.flow-row-mid {
+  display: grid;
+  /* RRG 只占固定宽度（以前是 1fr，铺满整行太占地方），列表吃剩下的 */
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* 环境指标：VIX / 恐惧贪婪 / ahr999 三张小卡 */
+.flow-row-env {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.env-card { padding: 10px 12px 9px; }
+
+.env-tag { margin-left: auto; font-size: 11px; font-weight: 600; }
+
+.env-val { display: flex; align-items: baseline; gap: 7px; margin-top: 2px; }
+.env-val b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.env-unit { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.env-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-2);
+  margin: 8px 0 6px;
+}
+.env-bar i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px; opacity: 0.85; }
+.env-bar s {                    /* 区间刻度（15/20/30 这种） */
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 8px;
+  background: var(--border-strong);
+  opacity: 0.7;
+}
+
+.env-note {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------- 风险偏好卡 */
+
+.risk-mood {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.risk-mood[data-mood="进攻"] { color: #12a594; border-color: rgba(18,165,148,0.4); background: rgba(18,165,148,0.08); }
+.risk-mood[data-mood="防御"] { color: #d9534f; border-color: rgba(217,83,79,0.4); background: rgba(217,83,79,0.08); }
+
+.risk-gauge { display: flex; flex-direction: column; gap: 6px; }
+
+.risk-num {
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.risk-track {
+  position: relative;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.risk-track i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #d9534f, #e0a33e 48%, #12a594);
+  transition: width 0.4s ease;
+}
+
+.risk-track .risk-mid {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.risk-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.risk-comps { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+
+.rc { display: grid; grid-template-columns: 30px 1fr 42px; align-items: center; gap: 7px; }
+.rc-l { font-size: 11px; color: var(--muted); }
+.rc-bar {
+  position: relative;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.rc-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
+.rc-bar i { position: absolute; top: 0; bottom: 0; }
+.rc-bar i.pos { left: 50%; border-radius: 0 999px 999px 0; background: rgba(18,165,148,0.8); }
+.rc-bar i.neg { right: 50%; border-radius: 999px 0 0 999px; background: rgba(217,83,79,0.75); }
+.rc-v {
+  font-size: 10px;
+  text-align: right;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ 结论卡 */
+
+.verdict-list { display: flex; flex-direction: column; gap: 7px; }
+
+.vd {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 9px;
+  align-items: baseline;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.vd-tag {
+  font-size: 10px;
+  padding: 1px 0;
+  text-align: center;
+  border-radius: var(--radius-xs);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.vd-text { color: var(--text-2); }
+
+/* ------------------------------------------------------------- RRG */
+
+.rrg-card { display: flex; flex-direction: column; }
+
+.quad-legend { margin-left: auto; display: flex; gap: 10px; }
+.ql { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
+.ql i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+
+.rrg-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  height: 320px;
+  min-height: 0;
+}
+
+.rrg-canvas { display: block; width: 100%; height: 100%; }
+
+.rrg-tip {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 190px;
+  z-index: 2;
+}
+
+.rrg-tip.show { display: block; }
+.rrg-tip b { color: var(--text); }
+
+/* ------------------------------------------------------------ 列表 */
+
+.lists { display: grid; grid-template-columns: 1fr; gap: 12px; }
+/* 卡够宽时「预计流入 / 预计流出」并排，免得每行被拉得很长 */
+@media (min-width: 1280px) {
+  .lists { grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+
+.fl { display: flex; flex-direction: column; gap: 3px; }
+
+.fl-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.fl-head i { width: 6px; height: 6px; border-radius: 2px; }
+
+.fl-row {
+  display: grid;
+  /* 名称列封顶 200px，剩下的都给进度条 —— 卡变宽时不会出现「名字在左、条在最右」的大空档 */
+  grid-template-columns: 46px minmax(0, 200px) minmax(40px, 1fr) 26px;
+  align-items: center;
+  gap: 7px;
+  padding: 2.5px 0;
+  font-size: 11px;
+}
+
+.fl-row:hover { background: var(--hover); border-radius: var(--radius-xs); }
+.fl-tk { font-weight: 600; color: var(--text); }
+.fl-nm { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-bar { height: 4px; border-radius: var(--radius-pill); background: var(--panel-2); overflow: hidden; }
+.fl-bar i { display: block; height: 100%; border-radius: var(--radius-pill); }
+.fl-sc { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* ----------------------------------------------------------- 板块条 */
+
+.sec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 4px 22px;
+}
+
+.sec-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 26px 62px;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  padding: 2px 0;
+}
+
+.sec-name { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-bar { height: 5px; border-radius: var(--radius-pill); background: var(--panel-2); overflow: hidden; }
+.sec-bar i { display: block; height: 100%; border-radius: var(--radius-pill); }
+.sec-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sec-rel { text-align: right; font-variant-numeric: tabular-nums; }
+.sec-rel.pos { color: var(--up); }
+.sec-rel.neg { color: var(--down); }
+
+/* ------------------------------------------------------------ 表格 */
+
+.table-card { padding-bottom: 8px; }
+
+.tbl-scroll {
+  overflow: auto;
+  max-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.flow-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+  padding: 6px 8px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+
+.flow-table th:hover { color: var(--text); }
+.flow-table th.num, .flow-table td.num { text-align: right; }
+
+.flow-table td {
+  padding: 4.5px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flow-table tbody tr:hover td { background: var(--hover); }
+.flow-table tbody tr:last-child td { border-bottom: 0; }
+
+.flow-table td:nth-child(1) { color: var(--text); font-weight: 600; }
+.flow-table td.nm { color: var(--text); max-width: 116px; }
+.flow-table td.dim { color: var(--muted); max-width: 104px; }
+.flow-table td.quad { font-weight: 600; }
+
+.cell-bar {
+  display: inline-block;
+  width: 26px;
+  height: 4px;
+  margin-right: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--panel-2);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.cell-bar i { display: block; height: 100%; background: var(--accent); opacity: 0.55; border-radius: var(--radius-pill); }
+.cell-num { display: inline-block; min-width: 14px; text-align: right; }
+
+/* ------------------------------------------------------------ 窄屏 */
+
+@media (max-width: 1180px) {
+  .flow-row-top { grid-template-columns: 1fr; }
+  .flow-row-mid { grid-template-columns: 1fr; }
+  .lists { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------------- S&P 500 市场宽度（11 行色带 + 总分） ---------------- */
+
+.breadth-wrap { margin: 2px 0 4px; }
+
+.breadth-canvas { display: block; width: 100%; }
+
+.breadth-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 132px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.breadth-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.breadth-foot > span { flex: 1; min-width: 0; }
+
+/* 宽度卡的时间窗口控件 */
+.breadth-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 7px 0 2px;
+}
+
+.br-seg { display: flex; gap: 4px; flex: none; }
+
+.br-chip {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 15px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.br-chip:hover { background: var(--hover); color: var(--text-2); }
+.br-chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.br-span {
+  flex: none;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 宽度条本身就是可拖动的（不用滑块）：抓取光标 + 拖动时的手型 */
+.breadth-canvas { cursor: grab; touch-action: none; }
+.breadth-canvas.dragging { cursor: grabbing; }
+.br-hint {
+  flex: 1;
+  text-align: right;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ETF 悬停迷你 K 线：半透明浮层，跟着指针走，不挡鼠标事件 */
+.etf-pop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 212px;
+  padding: 7px 8px 8px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  box-shadow: var(--shadow-3);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+}
+.etf-pop.show { opacity: 1; }
+
+.etf-pop-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.etf-pop-head b { font-size: 11px; color: var(--text); letter-spacing: 0.01em; }
+.etf-pop-head i {
+  font-size: 10px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.etf-pop-head i.up { color: var(--up); }
+.etf-pop-head i.down { color: var(--down); }
+
+.etf-pop-canvas { display: block; width: 100%; height: 96px; }
+
+/* 可悬停的代码 / 名称：给个细微提示 */
+.etf-hover { cursor: default; }
+.etf-hover:hover { text-decoration: underline dotted rgba(127, 127, 127, 0.5); text-underline-offset: 3px; }
+
+/* 浮层头部里的副标题（板块「N 只等权」、风险分量的「SPY/TLT」） */
+.etf-pop-head .sub {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 104px;
+}
+
+/* 宽版浮层（环境指标）：约半页宽，带刻度与统计 */
+.etf-pop.wide {
+  width: min(760px, 54vw);
+  padding: 10px 12px 11px;
+}
+.etf-pop.wide .etf-pop-head b { font-size: 12px; }
+.etf-pop.wide .etf-pop-canvas { height: 214px; }
+
+.etf-pop-big {
+  display: none;
+  align-items: baseline;
+  gap: 8px;
+  margin: 3px 0 6px;
+}
+.etf-pop.wide .etf-pop-big { display: flex; }
+.etf-pop-big b {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.etf-pop-big .unit { font-size: 10px; color: var(--muted); }
+.etf-pop-big i {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.etf-pop-stats {
+  display: none;
+  gap: 18px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+}
+.etf-pop.wide .etf-pop-stats { display: flex; }
+.etf-pop-stats .sb { display: flex; flex-direction: column; gap: 1px; }
+.etf-pop-stats .k { font-size: 10px; color: var(--muted); }
+.etf-pop-stats .v {
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 宽版浮层头部的叠加曲线图例 */
+.etf-pop-head .ov {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+}
+
+/* ------------------------------------------------------------ 加密板块 */
+
+.crypto-row {
+  display: grid;
+  /* 卡片数量会随数据源增减（现在是 持仓/费率/爆仓/全市场爆仓 四张），
+     固定 3 列会让第 4 张单独占一行还留两个空位，用 auto-fit 自适应 */
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.crypto-kv {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.crypto-k {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 28px;
+}
+
+.crypto-v { flex: 1 1 auto; min-width: 0; }
+
+.crypto-num {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.crypto-d {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.crypto-na { font-size: 12px; color: var(--muted); }
+
+.crypto-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-left: 36px;
+  margin: 1px 0 7px;
+}
+
+.crypto-bar {
+  display: flex;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--panel-2);
+  margin: 4px 0 5px;
+}
+
+.crypto-bar i { display: block; height: 100%; }
+
+.crypto-warn {
+  margin-top: 7px;
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.crypto-msg { font-size: 12px; color: var(--muted); padding: 6px 0; }
+
+.crypto-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 2px 0 9px;
+}
+
+.crypto-hero-k { font-size: 11px; color: var(--muted); }
+
+.crypto-hero-v {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.crypto-hero-n {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 不设 max-height：基金只有十来只，让整页滚动即可。
+   之前用 sticky 合计行，会把最后一两只基金压在下面显得像被截断。 */
+.crypto-tbl-wrap { overflow-x: auto; }
+.crypto-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+.crypto-tbl td { font-variant-numeric: tabular-nums; }
+
+.crypto-tbl tr.crypto-total td {
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel-2);
+  border-top: 1px solid var(--border);
+}

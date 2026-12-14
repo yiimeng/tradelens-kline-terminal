@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1015">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TradeLens">
+<title>TradeLens</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+
+<div id="app">
+  <header id="top">
+    <button id="btnSym" class="sym-btn" type="button">
+      <span id="symName" class="sym-name">BTC/USDT</span>
+      <span id="symMeta" class="sym-meta">Binance · 1H</span>
+    </button>
+    <div class="quote">
+      <span id="lastPrice" class="last">--</span>
+      <span id="chgPill" class="chg">--</span>
+    </div>
+    <button id="btnRefresh" class="icon-btn" type="button" aria-label="刷新">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>
+      </svg>
+    </button>
+  </header>
+
+  <div id="tfbar" class="tfbar"></div>
+
+  <div id="chartWrap">
+    <canvas id="cv"></canvas>
+    <div id="hint" class="hint">长按查看十字光标 · 双指缩放 · 双击复位</div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <nav id="tabbar">
+    <button type="button" data-sheet="symbol">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19V9M9.3 19V5M14.7 19v-7M20 19V8"/></svg>
+      <span>标的</span>
+    </button>
+    <button type="button" data-sheet="tf">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3.1 2"/></svg>
+      <span>周期</span>
+    </button>
+    <button type="button" data-sheet="ind">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 16.5l4.2-5.4 3.4 2.8 3.3-4.6 4.9 6.4"/><path d="M4 20h16"/></svg>
+      <span>指标</span>
+    </button>
+    <button type="button" data-sheet="set">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.9" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r="1.9" fill="currentColor" stroke="none"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+</div>
+
+<div id="scrim" class="scrim"></div>
+<section id="sheet" class="sheet" aria-hidden="true">
+  <div class="sheet-grip"><i></i></div>
+  <div id="sheetBody" class="sheet-body"></div>
+</section>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

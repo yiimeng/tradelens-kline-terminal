@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' app:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' app:; connect-src 'self' app: https://api.binance.com wss://stream.binance.com:9443 https://fapi.binance.com https://data-api.binance.vision wss://data-stream.binance.vision https://api.binance.us https://datacenter-web.eastmoney.com https://www.okx.com wss://ws.okx.com:8443 https://api.gateio.ws wss://api.gateio.ws https://api.lbkex.com https://push2his.eastmoney.com https://push2.eastmoney.com https://searchapi.eastmoney.com https://web.ifzq.gtimg.cn https://ifzq.gtimg.cn https://qt.gtimg.cn https://stock.finance.sina.com.cn https://hq.sinajs.cn https://vip.stock.finance.sina.com.cn https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.alternative.me https://www.bitbo.io https://docs.google.com https://data.infoway.io;">
+  <title>TradeLens</title>
+  <link rel="stylesheet" href="./css/app.css">
+  <link rel="stylesheet" href="./css/flow.css">
+</head>
+<body class="theme-light">
+  <div class="app">
+    <header class="titlebar">
+      <div class="tb-left">
+        <div class="brand">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 15.5V9.2M7.3 15.5V5.4M11.7 15.5v-4.3M16 15.5V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>TradeLens</span>
+        </div>
+        <span class="tb-sep" aria-hidden="true">|</span>
+        <button class="sym-trigger" id="symTrigger" title="搜索品种（⌘K）">
+          <span class="sym-name" id="symName">BTCUSDT</span>
+          <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
+            <path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <span class="sym-ex" id="symEx"></span>
+        <div class="quote">
+          <span class="price" id="lastPrice">--</span>
+          <span class="chg" id="chgPct">--</span>
+        </div>
+      </div>
+
+      <nav class="tf-bar" id="tfBar"></nav>
+
+      <div class="tb-right">
+        <button class="tb-btn" id="btnIndicators" title="指标（⌘I）">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 12.5l3.4-4.2 2.6 2.3L14 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="5.4" cy="8.3" r="1.2" fill="currentColor"/>
+          </svg>
+          指标
+        </button>
+        <button class="tb-btn" id="btnStrategy" title="策略（右侧参数 / 图上买卖点）">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M2 12.6h3.1l2.2-5.1 2.3 3.1 1.6-2.2H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="5.1" cy="12.6" r="1.2" fill="currentColor"/>
+          </svg>
+          策略
+        </button>
+        <button class="tb-btn" id="btnFlow" title="资金流向（⌘⇧F）">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 5.4h8.4M2 10.6h5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M8.6 3.2L11 5.4 8.6 7.6M5.4 8.4L7.8 10.6 5.4 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          资金流
+        </button>
+        <!-- 面板：多空战场（跟随当前 K 线标的，顶栏不再单独占位） -->
+        <div class="tb-fav" id="favWrap">
+          <button class="tb-btn" id="btnFav" title="面板：多空战场（悬停展开）" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.3 2.6h7.4v10.9L8 10.7l-3.7 2.8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+            面板
+          </button>
+          <div class="fav-menu" id="favMenu" role="menu">
+            <button class="fav-item" role="menuitem" data-ext="war" title="多空战场（跟随当前 K 线标的）">
+              <b>多空战场</b><span>当前标的 · 盘口 / 战歌</span>
+            </button>
+          </div>
+        </div>
+        <button class="tb-btn icon-only" id="btnSplit" title="分屏：再开一个窗口，可拖到第二块显示器">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.6" y="3.2" width="5.6" height="9.6" rx="1.4" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="8.8" y="3.2" width="5.6" height="9.6" rx="1.4" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1.4v13.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>
+          </svg>
+        </button>
+        <div class="seg" id="layoutSeg"></div>
+        <button class="tb-btn icon-only" id="btnShot" title="快照：把当前 K 线图复制到剪贴板">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.7" y="4.7" width="12.6" height="8.4" rx="1.7" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M5.6 4.7l.9-1.9h3.1l.9 1.9" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="8" cy="8.9" r="2.3" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="12.5" cy="6.6" r=".72" fill="currentColor"/>
+          </svg>
+        </button>
+        <button class="tb-btn" id="btnReplay" title="Bar Replay（⌘R）">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8a5 5 0 105-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M7.6 1.2L4.9 3l2.7 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          回放
+        </button>
+        <button class="tb-btn" id="btnRefresh" title="刷新行情（⌘⌥R）">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.4 8a5.4 5.4 0 11-1.9-4.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M13.6 2.2v3.2h-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          刷新
+        </button>
+        <button class="tb-btn" id="btnTheme" title="切换主题（⌘⇧L）">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="4.4" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.1 3.1l1.4 1.4M11.5 11.5l1.4 1.4M12.9 3.1l-1.4 1.4M4.5 11.5l-1.4 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <main class="stage">
+        <div class="toolrail" id="toolrail"></div>
+        <div class="grid" id="grid"></div>
+
+        <!-- Pine 编辑器：底部抽屉。展开时 .stage 加 pine-open 并设 --pine-h，
+             把 .grid 的底边让出来（图表自带 ResizeObserver，不用手动算尺寸）。 -->
+        <section class="pine-drawer" id="pineDrawer" aria-hidden="true" aria-label="Pine 编辑器">
+          <div class="pn-grip" id="pnGrip" title="拖动调整高度"></div>
+          <div class="pn-head">
+            <select id="pnScript" class="pn-sel" title="切换脚本"></select>
+            <input id="pnName" class="pn-name" placeholder="脚本名称" spellcheck="false" />
+            <button class="pn-btn" id="pnNew" title="新建脚本">新建</button>
+            <button class="pn-btn" id="pnDel" title="删除当前脚本">删除</button>
+            <span class="pn-spacer"></span>
+            <span class="pn-hint">⌘↵</span>
+            <button class="pn-btn primary" id="pnRun" title="编译并刷新图上的脚本（⌘↵）">运行</button>
+            <button class="pn-btn" id="pnAdd" title="把当前脚本加到激活图表">添加到图表</button>
+            <button class="pn-btn icon" id="pnClose" title="关闭（Esc）">✕</button>
+          </div>
+          <div class="pn-body">
+            <div class="pn-editor">
+              <div class="pn-gutter" id="pnGutter" aria-hidden="true"></div>
+              <div class="pn-code-wrap">
+                <pre class="pn-hl" id="pnHl" aria-hidden="true"></pre>
+                <textarea class="pn-code" id="pnCode" spellcheck="false" autocomplete="off"
+                          autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+              </div>
+            </div>
+            <div class="pn-console" id="pnConsole" aria-live="polite"></div>
+          </div>
+        </section>
+        <div class="replay-bar" id="replayBar">
+          <button id="rpBack" title="后退一根">
+            <svg viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L4 7l5.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="rpPlay" class="primary" title="播放 / 暂停">
+            <svg viewBox="0 0 14 14" fill="currentColor"><path d="M4 2.4l7 4.6-7 4.6z"/></svg>
+          </button>
+          <button id="rpStep" title="前进一根">
+            <svg viewBox="0 0 14 14" fill="none"><path d="M4.5 2.5L10 7l-5.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="progress" id="rpTrack" title="拖动快速定位"><i id="rpProgress" style="width:0%"></i></div>
+          <span class="label" id="rpLabel">--</span>
+          <select id="rpSpeed">
+            <option value="1">1x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+            <option value="8">8x</option>
+          </select>
+          <button id="rpExit" title="退出回放">
+            <svg viewBox="0 0 14 14" fill="none"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </main>
+
+      <!-- 拖动调整「K 线主图 ↔ 右侧槽位（自选 / 策略 / 战场）」宽度，双击复位 -->
+      <div class="vsplit" id="vsplit" title="拖动调整宽度，双击复位"></div>
+
+      <!-- 自选（右侧常驻列）：策略 / 战场面板展开时被替换，收起后自动回来 -->
+      <aside class="sidebar" id="sidebar">
+        <div class="side-head">
+          <span>自选</span>
+          <button class="icon-btn" id="btnAddSym" title="添加品种">
+            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 2.4v9.2M2.4 7h9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="mk-tabs" id="mkTabs"></div>
+        <div class="wl" id="watchlist"></div>
+        <div class="side-foot">
+          <span class="dot" id="connDot"></span>
+          <span id="connText">连接中</span>
+          <button class="src" id="srcText" title="切换数据源节点">BINANCE</button>
+        </div>
+      </aside>
+
+      <aside class="strategy-panel" id="strategyPanel" aria-label="策略参数"></aside>
+      <aside class="war-panel" id="warPanel" aria-label="多空战场" aria-hidden="true">
+        <iframe id="warFrame" title="多空战场" allow="autoplay"></iframe>
+      </aside>
+    </div>
+  </div>
+
+  <div class="popover" id="indicatorPopover"></div>
+  <div class="popover" id="nodePopover"></div>
+  <div class="popover" id="paramsPopover"></div>
+
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal">
+      <div class="modal-search">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.4" stroke="currentColor" stroke-width="1.5"/><path d="M10.3 10.3L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索品种，例如 600519 / AAPL / 腾讯 / 纳斯达克…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="modal-tip" id="searchTip" style="display:none"></div>
+      <div class="modal-list" id="searchList"></div>
+      <div class="modal-hint">↑↓ 选择 · Enter 打开 · Esc 关闭 · ⌘K 随时唤起</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/bootcheck.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
