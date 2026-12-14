@@ -362,14 +362,21 @@ Two standalone scripts also exist: `test/live.js` (Binance/OKX same-bar consiste
 - **Sources**: Binance and OKX (REST + WebSocket), Eastmoney (A-shares / HK / US / global indices, polled)
   with automatic fallback to Tencent quotes when Eastmoney's hosts get reset on some networks, and Infoway
   as an optional aggregated source that needs an API key (rate-limited serially per plan; see `docs/infoway.md`)
-- **Market tabs**: Crypto / A-shares / HK / US / Indices, each keeping its own watchlist and split layout;
-  the top bar and legend label the exact venue (Nasdaq, NYSE, AMEX, SSE, SZSE, HKEX)
+- **Market tabs**: **six** tabs — Crypto / A-shares / HK / US / Indices / FX — each keeping its own watchlist
+  and split layout. Precious metals and international crude live inside the Indices group rather than taking
+  a tab of their own. Equities label the exact venue (Nasdaq, NYSE, AMEX, SSE, SZSE, HKEX) in the top bar and legend
 - **Indicators**: MA, EMA, BOLL, VWAP, VOL, MACD, RSI, KDJ, ATR — parameterised, stackable
 - **VRVP** (visible-range volume profile): grid 120 (50–250), width 70 (30–100), buy/sell split colours,
   alignment either flush-left or centre-mirrored, quote-currency mode, log scale, HTF bucket profiles
 - **CHN-RMA**: nine RMAs keyed to a hexagonal centre (7 / 19 / 37 / 61 / 91 / 127 / 217 / 331 / 397)
 - **TWO dual-MA system**: SMA(20/60/120) solid plus EMA(20/60/120) dashed, three-colour candles,
   deduction-price verticals at 20/60/120, un-filled gap detection over the last 200 bars, projection shading
+- **SMC / ICT (8 order-flow studies)**: `SMC_FVG` fair value gap, `SMC_SWING` swing highs/lows,
+  `SMC_BOSCHOCH` break of structure / change of character, `SMC_OB` order block, `SMC_LIQUIDITY` liquidity pools,
+  `SMC_PREVHL` previous high/low, `SMC_SESSIONS` sessions, `SMC_RETRACEMENT` retracement levels. Pure-JS port of
+  `joshyattridge/smart-money-concepts` v0.0.27 with no third-party runtime; boxes and structure lines anchor to
+  bar indices, so timeframe switches and history backfill never drift; direction colours are chosen at render
+  time and never stored in the data
 - **Legend**: every indicator is a solid chip with visible / params / delete buttons drawn on canvas,
   shared by main and sub panes, hit-tested in `chart._legendHit`
 - **Drawings**: trend line, ray, horizontal, rectangle, Fibonacci, measure ruler; anchors snap to bar centres,
@@ -379,6 +386,39 @@ Two standalone scripts also exist: `test/live.js` (Binance/OKX same-bar consiste
 - **Watchlist**: six-second quote polling, drag to reorder, per-market storage, search panel with inline add
 - **Multi-chart**: 1 / 2 / 4 split, independent symbol and timeframe per pane, draggable pane separators
 - **Bar Replay**: from any point, 1x / 2x / 4x / 8x plus single step
+- **Strategy backtest (three panes: backtest / create / live)**: `strategies.js` computes signals as pure
+  functions, `strategyLive.js` runs the state machine, `strategyPanel.js` is the right column. Backtest only
+  annotates history; create spends simulated cash on a live order; live lists the orders
+  - **Limit-order semantics**: entries trigger on the close, fill at the limit price, and a bar that sweeps
+    several levels fills them in order; stop-loss wins over take-profit inside the same bar
+  - **Fixed ladder anchors**: level N is always `anchor × (1 − drop)^(N−1)` — the remaining levels are **never**
+    re-derived from the last fill, otherwise one drawdown drags the whole ladder forward
+  - **Layer sizing**: layer 1 = `baseOrder`, layer 2 = `addOrder`, then `addOrder × multiplier^(N−2)`;
+    `maxLayers` 1–200 (default 6), at most 24 levels pre-placed on the chart, one more added per fill
+  - **Partial take-profit**: closes only the triggered layer, without ending the cycle or reopening one, then
+    re-places the ladder; only profitable layers render a "sell" action; quotes come from the live chart price
+  - **Delete = cancel**: a removed level leaves a gap without re-numbering the rest and without touching
+    invested cash; only manually recorded fills can be undone
+  - **No triangles on the chart**: buy/sell points are horizontal dashed lines only (`_strategyMarkDraws` is
+    always empty, guarded by `suite17`)
+  - **Single writer across windows**: the main window owns matching; a secondary window pushes its edits and
+    the owner adopts them; closing the main window hands ownership over so matching never stalls
+- **AI strategy**: one sentence in Chinese → a strict JSON spec → compiled by a whitelisted engine, with
+  **model output never eval'd**. Two engines, `rules` (conditional entries/exits) and `ladder` (scale-in on
+  drawdown); 15 primitives and 6 operators; a failed validation is retried once with the error attached, and
+  still failing means refuse to load. Generated strategies register as `ai:<hash>` and share the same backtest,
+  chart annotations and parameter panel as hand-written ones. Endpoint setup: see the section below
+- **Pine editor**: a bottom drawer that runs a pasted `//@version=5` script as-is, feeding it the bars already
+  on the chart. PineTS executes inside `worker_threads` (the renderer CSP has no `unsafe-eval`) and only
+  receives "source + bars + inputs" over IPC; scripts register as dynamic indicators `PINE:<id>` alongside the
+  built-ins. `request.security` is unsupported and reports an explicit warning instead of an empty chart.
+  PineTS is **AGPL-3.0-only**, so binary distribution must ship source and licence
+- **Battlefield (trading is a sustained war)**: a third right-hand column, blue longs versus red shorts. The
+  frontline is derived live from aggressive traded value, book depth and price change; every real large
+  aggressive print becomes a shell, heavy shell or whale airstrike, and "all-out offensive" requires combat
+  power to hold above threshold for 20 seconds. The battle theme is synthesised with Web Audio, its BPM driven
+  by traded value and its key by price direction. Non-crypto symbols pause the simulation. Expanded in
+  highlight 3 above
 - **Fund-flow page**: parses the three TheMarketMemo sheets (assets 81 / structure 43 / industry 94) into
   relative-strength level, velocity, acceleration, flow and forecast scores, RRG quadrants, risk-appetite
   index, sector flows and a sortable table
