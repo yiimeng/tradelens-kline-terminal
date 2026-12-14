@@ -12,6 +12,159 @@ The chart engine, coordinate system, indicators and drawing tools are all hand-w
 
 ---
 
+## Five highlights
+
+These five are the parts that were polished the hardest and are hardest to replace with something else.
+They share one engine, one coordinate system and one bar cache — not five plugins bolted on, but five faces
+of the same instrument.
+
+### 1. VRVP: putting "who was the aggressor" on the price axis
+
+A plain volume profile answers one question: **how much traded at this price**. It does not say whether that
+volume was bought up or sold into — the same heavy node at 60k can be accumulation or distribution.
+
+VRVP splits each price bin **into two segments**: sell in blue, buy in green, joined in one row.
+
+| What you see | What it tells you |
+| --- | --- |
+| Buy segment much longer than sell | the level was built by **aggressive buying**; pullbacks tend to find support |
+| Sell segment much longer than buy | the level was built by **aggressive selling**; rallies tend to stall |
+| The two roughly equal | heavy two-way turnover, direction unresolved |
+
+**How the split is computed** (`src/js/vprofile.js`, pure functions, unit-tested):
+
+- visible bars are cut into `rows` price bins (default 120, range 50–250) spanning `[min(low), max(high)]`
+- each bar's volume is **evenly distributed** across every bin its high–low range covers (TradingView's
+  documented "evenly distributed" convention, not overlap-length weighted)
+- buy/sell is split by `(close − low) / (high − low)`: a close near the high is almost all buy,
+  a close near the low is almost all sell
+
+> Stated plainly: this "aggressive" split is a **proxy** — it infers the aggressor's share from where the
+> close sits inside the bar, not from exchange taker-by-taker data. Tick-level aggressor volume for crypto
+> spot requires a paid feed; this keeps the metric keyless and stable.
+
+**Two alignment modes** (`align`, affects only the split colouring):
+
+- **flush left** (default): sell blue first, buy green second, forming two segments from the left edge;
+  the outline is identical to the non-split rendering
+- **centre-mirrored**: mirrored about the width midpoint — buy grows right, sell grows left, so the
+  dominant side is obvious at a glance
+
+Also included: **POC / value area** (densest price plus the 70% band), **quote-currency mode** (amount rather
+than contract count), **log scale** (so high- and low-priced instruments share a frame without distortion),
+and **HTF bucketing** (one profile per higher-timeframe segment, isolatable).
+
+### 2. TWO dual-MA deduction price: computing *when* a moving average will turn
+
+Moving averages lag, but their **turning points are computable**.
+
+An SMA(n) is a sliding window: every bar a new value enters and the oldest leaves. That departing old value
+is the *deduction price* — once price crosses it, the average's direction flips. So the number worth watching
+is not where the average is now, but **where its deduction price sits**.
+
+| Component | What it does |
+| --- | --- |
+| Dual MAs | SMA(20/60/120) solid + EMA(20/60/120) dashed, each toggleable |
+| Three-colour candles | strong bull teal / strong bear dark / neutral silver — trend alignment dyed onto the candles |
+| Deduction-price verticals | 20 dark / 60 red / 120 blue, bar-width, adjustable alpha (default 30%), never on the newest bar |
+| Deduction shift | 0–40 bars, pushing the deduction price forward to see "how soon price will hit it" |
+| Shift indicator | a vertical comparison dot between deduction price and current price |
+| Gap detection | unfilled gaps within the last 200 bars, outlined with purple dashes |
+| Projection shading | the deduction level plus its projected position N bars later (3–39, default 10), drawn beneath the candles |
+
+So the workflow is not "look at the average and guess" but: **in three sessions the 60-period deduction price
+will be at 61,200 — as long as price holds there, the 60-period direction will not turn.** All three periods
+are plotted at once, so short, medium and long tripwires are visible together.
+
+### 3. The long/short battlefield: trading is a sustained war
+
+Third column on the right, following the active chart. **Blue = longs (buyers), red = shorts (sellers).**
+
+It is not decorative animation — the frontline position is derived entirely from real quotes:
+
+```
+combat power = 0.25·p10 + 0.25·p60 + 0.15·i10 + 0.15·i60 + 0.20·ib
+```
+
+| Term | Meaning |
+| --- | --- |
+| `p10` / `p60` | 10-second / 1-minute price change, normalised |
+| `i10` / `i60` | 10-second / 1-minute **aggressive traded value** (market orders) |
+| `ib` | bid/ask depth thickness within ±0.5% of the book |
+
+The three inputs stack into a frontline; each side's firing rate tracks its aggressive volume over the last
+ten seconds. Every **real** large aggressive print turns into a shell / heavy shell / whale airstrike, sized
+by traded value. "All-out offensive" and "decisive victory" only fire when combat power crosses a threshold
+**and holds it for 20 seconds** — no flickering one-frame events.
+
+The battle theme is data-driven too: synthesised live with Web Audio, no audio files. BPM follows recent
+traded value and trade count, key follows the 10s/1m price direction, and it brightens as the frontline
+advances. **Randomness is used only for positional jitter**; every combat decision comes from market data.
+
+Sources are public exchange WebSockets with no API key — Binance → OKX → Coinbase with automatic failover
+(manual override available). Non-crypto symbols (equities, FX, macro) pause the frontline and show a
+placeholder instead of drawing someone else's data.
+
+### 4. US equity fund flow: inferring where money is going from relative strength
+
+A public TheMarketMemo relative-strength workbook (three sheets: 81 assets / 43 structure / 94 industry)
+becomes four derived quantities:
+
+| Quantity | Formula | Answers |
+| --- | --- | --- |
+| velocity | `REL5 / 5` | how fast money is arriving now |
+| acceleration | `REL5/5 − REL20/20` | speeding up or fading |
+| strength level | `0.5·20R + 0.3·60R + 0.2·120R` | where money has been sitting |
+| flow score | `0.45·level + 0.30·velocity pct + 0.25·today pct` | current state |
+
+Which yields **RRG quadrants** (leading / weakening / improving / lagging), a **5–20 day inflow/outflow
+forecast** (acceleration weighted higher), a **risk-appetite index** (seven components — equity vs bonds,
+credit, small cap, breadth, EM, commodities, crypto — each the 20-day relative excess of risk over safe
+assets, mapped to 0–100), and **sector flows**.
+
+The US side also carries two **actual subscription/redemption** feeds, not proxies:
+
+- **BTC spot ETFs**: bitbo.io's NUXT payload, per-fund net creation/redemption over 1d / 7d / 30d / 90d, in BTC
+- **ETH ETFs**: Eastmoney US fund flow (secondary-market net inflow — a different measure, labelled as such)
+
+Hovering any ETF ticker floats a **30-day mini candle chart** for that fund (Sina daily primary, Eastmoney
+fallback), so you can judge inflow versus outflow without leaving the page.
+
+> The page's "fund flow" is a **proxy** inferred from relative strength and excess return, not real
+> subscriptions or traded volume. That caveat is printed in the UI and repeated here.
+
+### 5. Pine editor + AI strategy: scripts run, ideas compile
+
+Two very different entry points, the same destination — both become first-class citizens in the indicator and
+strategy registries, not side panels.
+
+**Pine editor**: paste a TradingView `//@version=5` script and it runs — no edits, no network fetch, bars come
+from the chart you already have. The runtime is PineTS (LuxAlgo, open source, native v5/v6 transpilation), so
+community scripts generally need zero changes. Three engineering details matter:
+
+- PineTS transpiles Pine to JS and executes it with the `Function` constructor, while the renderer's CSP is
+  `script-src 'self'` (no `unsafe-eval`) — so the runtime lives in `worker_threads` and the renderer only
+  sends "source + bars + inputs" over IPC
+- `request.security` is not supported yet; the engine emits an explicit warning instead of a silent empty chart
+- PineTS is AGPL-3.0-only, so binary distribution must ship source and licence
+  (`electron/vendor/PINETS-LICENSE` is already in the repo)
+
+**AI strategy**: write one sentence in Chinese, the model turns it into a **strict JSON spec**, and a
+whitelisted engine compiles it.
+
+| Stage | Practice |
+| --- | --- |
+| Model output | JSON only (`aiSpec.js::SPEC_SCHEMA`); model output is **never eval'd, under any circumstance** |
+| Primitives | sma / ema / rma / rsi / atr / hh / ll / boll / macd / kdj / cci / wpr / obv / vwap / hlc3, operators `> < >= <= crossUp crossDown` |
+| Two engines | `rules` (conditional entries/exits) / `ladder` (scale-in on drawdown) |
+| Failure path | a failed validation is **retried once with the error attached**; still failing means refuse to load — never "close enough, ship it" |
+| Prompt | `aiCatalog.js` injects all 27 built-in indicators and market conventions so the model cannot invent functions |
+
+Generated strategies register into `STRATEGIES` (id like `ai:<hash>`) and persist, getting the same backtest,
+the same chart annotations and the same parameter panel as hand-written ones.
+
+---
+
 ## 1. The chart engine
 
 Four layers: coordinates, rendering, indicators, drawing. Each has to stand on its own — swap the data
