@@ -21,7 +21,7 @@
 | `src/js/strategyPanel.js` | 新增「AI 策略」区块、AI 下拉项、参数与理由展示、点位下发 |
 | `src/js/chart.js` | 新增 `setAiLevels()` 与 `_drawAiLevels()`；A 键值域包含点位 |
 | `src/js/app.js` | `#vsplit` 拖动改列宽 + 记忆；暴露 `tradelens.ai.install` 供测试 |
-| `src/index.html` | 新增 `#vsplit`；CSP 放行 `http://127.0.0.1:3425` |
+| `src/index.html` | 新增 `#vsplit`；CSP **不额外放行**模型地址（模型走主进程 IPC，渲染层不直连） |
 | `src/css/app.css` | 分隔条样式、`sp-ai-*` 样式 |
 | `electron/main.cjs` | 新增 `llm:chat` IPC（只允许 loopback，180s 超时） |
 | `electron/preload.cjs` | 暴露 `window.native.llmChat` |
@@ -39,8 +39,8 @@
 ```js
 window.native.llmChat({
   mode: 'chat' | 'models',
-  base: 'http://127.0.0.1:3425/v1',   // 只接受 loopback，其它一律回落默认值
-  model: 'auto/deepseek-v4.1-flash',
+  base: '',    // 默认留空：由使用者在「接口」里填写本机 OpenAI 兼容服务
+  model: '',   // 同上，留空时直接提示「接口地址不能为空」
   messages: [{ role: 'system'|'user'|'assistant', content: '...' }],
   temperature: 0.2,
   max_tokens: 2400,
@@ -51,7 +51,7 @@ window.native.llmChat({
 ```
 
 浏览器版：`POST /api/llm`，payload 与返回值完全相同；`server.mjs` 固定转发到
-`http://127.0.0.1:3425/v1`，不接受前端指定的 URL。
+服务端启动时由 `TL_LLM_BASE` 指定的地址，不接受前端指定的 URL。
 
 ### 3.2 模型输出（策略规格）
 

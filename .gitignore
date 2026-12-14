@@ -1,12 +1,8 @@
-# ---- CoinGlass 会话 / 凭据：任何情况下都不得进版本库 ----
-# 会话快照里的 Cookie 等同于账号本身；账号密码文件是系统钥匙串加密的密文。
-# 两者都只应存在于 userData（~/Library/Application Support/TradeLens），
-# 这里再加一道保险：即便有人把它们复制进工作区，也不会被提交。
-coinglass-auth.json
-coinglass-credentials.bin
-**/coinglass-auth.json
-**/coinglass-credentials.bin
+# ---- 凭据类文件：任何情况下都不得进版本库 ----
+# 会话快照与账号密码密文只应存在于 userData，这里再加一道保险。
 *.credentials.bin
+*.auth.json
+.cgauth-mockkey
 
 # 依赖与本地构建产物
 node_modules/
@@ -18,9 +14,6 @@ release/
 
 # 调研子项目：含 .venv 虚拟环境、模型权重与数百 MB 输出，不随主仓库发布
 research/
-
-# 第三方项目：版权归原作者（Crypto War · 大橙子 @0xVeryBigOrange），不随本仓库发布
-btc-battle-local/
 
 # 本地工具与 AI 工作区元数据
 .workbuddy/
